@@ -1,5 +1,4 @@
 @page "/"
-@attribute [Authorize(Policy = "AdGroupAccess")]
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject BackendApiClient BackendApi
 
@@ -7,39 +6,46 @@
 
 <h1>Windows AD SSO</h1>
 
-@if (_user is not null)
-{
-    <p>Inloggad som: @_user.Identity?.Name</p>
+<AuthorizeView Policy="AdGroupAccess">
+    <Authorized>
+        @if (_user is not null)
+        {
+            <p>Inloggad som: @_user.Identity?.Name</p>
 
-    <h2>AD-grupper</h2>
-    @if (_groups.Count == 0)
-    {
-        <p>Inga AD-grupper kunde läsas från Windows-identiteten.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var group in _groups)
+            <h2>AD-grupper</h2>
+            @if (_groups.Count == 0)
             {
-                <li>@group</li>
+                <p>Inga AD-grupper kunde läsas från Windows-identiteten.</p>
             }
-        </ul>
-    }
-}
+            else
+            {
+                <ul>
+                    @foreach (var group in _groups)
+                    {
+                        <li>@group</li>
+                    }
+                </ul>
+            }
+        }
 
-<h2>Backend-API</h2>
-<button @onclick="CallApiAsync" disabled="@_isLoading">
-    @(_isLoading ? "Anropar …" : "Anropa API")
-</button>
+        <h2>Backend-API</h2>
+        <button @onclick="CallApiAsync" disabled="@_isLoading">
+            @(_isLoading ? "Anropar …" : "Anropa API")
+        </button>
 
-@if (_apiResult is not null)
-{
-    <p role="status">@_apiResult.Message</p>
-    @if (!string.IsNullOrEmpty(_apiResult.ResponseBody))
-    {
-        <pre>@_apiResult.ResponseBody</pre>
-    }
-}
+        @if (_apiResult is not null)
+        {
+            <p role="status">@_apiResult.Message</p>
+            @if (!string.IsNullOrEmpty(_apiResult.ResponseBody))
+            {
+                <pre>@_apiResult.ResponseBody</pre>
+            }
+        }
+    </Authorized>
+    <NotAuthorized>
+        <p role="alert">Du saknar behörighet till den här sidan. Kontakta din administratör.</p>
+    </NotAuthorized>
+</AuthorizeView>
 
 @code {
     private System.Security.Claims.ClaimsPrincipal? _user;
