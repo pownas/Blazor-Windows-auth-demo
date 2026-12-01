@@ -1,0 +1,66 @@
+@page "/"
+@attribute [Authorize(Policy = "AdGroupAccess")]
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject BackendApiClient BackendApi
+
+<PageTitle>Windows AD SSO</PageTitle>
+
+<h1>Windows AD SSO</h1>
+
+@if (_user is not null)
+{
+    <p>Inloggad som: @_user.Identity?.Name</p>
+
+    <h2>AD-grupper</h2>
+    @if (_groups.Count == 0)
+    {
+        <p>Inga AD-grupper kunde läsas från Windows-identiteten.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var group in _groups)
+            {
+                <li>@group</li>
+            }
+        </ul>
+    }
+}
+
+<h2>Backend-API</h2>
+<button @onclick="CallApiAsync" disabled="@_isLoading">
+    @(_isLoading ? "Anropar …" : "Anropa API")
+</button>
+
+@if (_apiResult is not null)
+{
+    <p role="status">@_apiResult.Message</p>
+    @if (!string.IsNullOrEmpty(_apiResult.ResponseBody))
+    {
+        <pre>@_apiResult.ResponseBody</pre>
+    }
+}
+
+@code {
+    private System.Security.Claims.ClaimsPrincipal? _user;
+    private List<string> _groups = [];
+    private BackendApiResult? _apiResult;
+    private bool _isLoading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+        _groups = _user.FindAll(AdGroupClaimsTransformation.GroupClaimType)
+            .Select(claim => claim.Value)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(group => group, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private async Task CallApiAsync()
+    {
+        _isLoading = true;
+        _apiResult = await BackendApi.GetHealthAsync();
+        _isLoading = false;
+    }
+}

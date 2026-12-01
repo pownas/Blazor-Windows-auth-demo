@@ -1,0 +1,18 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized>
+                <p role="alert">Du saknar behörighet till den här sidan. Kontakta din administratör.</p>
+            </NotAuthorized>
+            <Authorizing>
+                <p>Kontrollerar behörighet …</p>
+            </Authorizing>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <p>Sidan kunde inte hittas.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
